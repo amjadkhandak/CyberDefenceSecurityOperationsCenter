@@ -26,7 +26,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017/usod
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
       INGEST_API_KEY: ${INGEST_API_KEY:?Set INGEST_API_KEY in the root .env file}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3002}
       BACKUP_DIR: /app/backups
       MAX_BACKUPS: ${MAX_BACKUPS:-10}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
@@ -68,7 +68,7 @@ services:
       PORT: 3000
       HOSTNAME: 0.0.0.0
     ports:
-      - "3000:3000"
+      - "3002:3000"
     depends_on:
       api:
         condition: service_healthy
