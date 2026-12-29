@@ -12,15 +12,19 @@ const DEMO_CREDENTIALS = {
 export default function LoginPage() {
   const [formData, setFormData] = useState({
     username: '',
+    email: '',
     password: ''
   });
+  const [mode, setMode] = useState('login');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const router = useRouter();
 
   const signIn = async (credentials) => {
     setLoading(true);
     setError('');
+    setSuccess('');
 
     try {
       const baseUrl = API_BASE_URL;
@@ -50,7 +54,43 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await signIn(formData);
+    if (mode === 'login') {
+      await signIn({ username: formData.username, password: formData.password });
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: formData.username,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || 'Account creation failed');
+        return;
+      }
+
+      setFormData({ username: formData.username, email: '', password: '' });
+      setMode('login');
+      setSuccess('Account created. Sign in with your new credentials.');
+    } catch (err) {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDemoSignIn = async () => {
@@ -80,11 +120,19 @@ export default function LoginPage() {
 
         {/* Login Form */}
         <div className="bg-gray-800/80 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50 shadow-2xl shadow-black/50">
-          <h2 className="text-2xl font-semibold text-white mb-6 text-center">Sign In</h2>
+          <h2 className="text-2xl font-semibold text-white mb-6 text-center">
+            {mode === 'login' ? 'Sign In' : 'Create Account'}
+          </h2>
           
           {error && (
             <div className="mb-4 p-3 bg-red-900/30 border border-red-700/50 rounded-lg text-red-300 text-sm">
               {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="mb-4 p-3 bg-emerald-900/30 border border-emerald-700/50 rounded-lg text-emerald-300 text-sm">
+              {success}
             </div>
           )}
 
@@ -100,10 +148,31 @@ export default function LoginPage() {
                 value={formData.username}
                 onChange={handleChange}
                 required
+                minLength={2}
+                autoComplete="username"
                 className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                 placeholder="Enter your username"
               />
             </div>
+
+            {mode === 'signup' && (
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  autoComplete="email"
+                  className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  placeholder="Enter your email"
+                />
+              </div>
+            )}
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-2">
@@ -116,6 +185,8 @@ export default function LoginPage() {
                 value={formData.password}
                 onChange={handleChange}
                 required
+                minLength={mode === 'signup' ? 6 : undefined}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                 placeholder="Enter your password"
               />
@@ -129,24 +200,40 @@ export default function LoginPage() {
               {loading ? (
                 <div className="flex items-center justify-center">
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                  Signing in...
+                  {mode === 'login' ? 'Signing in...' : 'Creating account...'}
                 </div>
               ) : (
-                'Sign In'
+                mode === 'login' ? 'Sign In' : 'Create Account'
               )}
             </button>
           </form>
 
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={handleDemoSignIn}
-              disabled={loading}
-              className="w-full border border-gray-600 text-gray-200 py-3 px-4 rounded-lg font-medium hover:bg-gray-700/70 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            >
-              Sign in with demo account
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => {
+              setMode(mode === 'login' ? 'signup' : 'login');
+              setFormData((current) => ({ ...current, email: '', password: '' }));
+              setError('');
+              setSuccess('');
+            }}
+            className="mt-4 w-full text-sm text-cyan-300 hover:text-cyan-200 disabled:opacity-50"
+          >
+            {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+          </button>
+
+          {mode === 'login' && (
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={handleDemoSignIn}
+                disabled={loading}
+                className="w-full border border-gray-600 text-gray-200 py-3 px-4 rounded-lg font-medium hover:bg-gray-700/70 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              >
+                Sign in with demo account
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

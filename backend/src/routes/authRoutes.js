@@ -262,27 +262,43 @@ router.post('/logout', async (req, res) => {
 // Register endpoint (for initial setup)
 router.post('/register', performSecurityCheck, async (req, res) => {
   try {
-    const { username, email, password, role = 'user' } = req.body;
+    const { username, email, password } = req.body ?? {};
     
-    if (!username || !email || !password) {
-      return res.status(400).json({ message: 'Username, email, and password required' });
+    if (typeof username !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ message: 'Username, email, and password are required' });
+    }
+
+    const normalizedUsername = username.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (normalizedUsername.length < 2) {
+      return res.status(400).json({ message: 'Username must be at least 2 characters' });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: 'A valid email address is required' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
     }
 
     const existingUser = await User.findOne({ 
-      $or: [{ username }, { email }] 
+      $or: [{ username: normalizedUsername }, { email: normalizedEmail }]
     });
     
     if (existingUser) {
-      return res.status(400).json({ message: 'Username or email already exists' });
+      return res.status(409).json({ message: 'Username or email already exists' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
     
     const user = new User({
-      username,
-      email,
+      username: normalizedUsername,
+      email: normalizedEmail,
       password: hashedPassword,
-      role
+      role: 'user',
+      isActive: true
     });
 
     await user.save();
@@ -297,6 +313,10 @@ router.post('/register', performSecurityCheck, async (req, res) => {
       }
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'Username or email already exists' });
+    }
+
     console.error('Registration error:', error);
     res.status(500).json({ message: 'Registration failed' });
   }
