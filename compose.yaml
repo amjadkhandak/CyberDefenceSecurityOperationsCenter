@@ -23,7 +23,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
-      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/usod}
+      MONGODB_URI: mongodb://mongo:27017/usod
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
       INGEST_API_KEY: ${INGEST_API_KEY:?Set INGEST_API_KEY in the root .env file}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
