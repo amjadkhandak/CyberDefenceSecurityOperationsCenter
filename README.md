@@ -32,12 +32,14 @@ Then build and start the application:
 docker compose up --build -d
 ```
 
-Open the frontend at <http://localhost:3002>. The API health check is at
-<http://localhost:5000/api/health>. MongoDB is available on localhost port 27017
-for local development tools; application containers use the internal
-`mongo:27017` address. The API is configured to use the bundled MongoDB
-service; remove any platform-level `MONGODB_URI` override that points to
-`localhost` or another unreachable hostname.
+Open the frontend at <http://localhost:3002>. This maps host port `3002` to
+frontend container port `3000`; configure the Dokploy domain to route to the
+frontend service on port `3000` (the container port), not `3002`. The API health
+check is at <http://localhost:5000/api/health>. MongoDB is available on
+localhost port 27017 for local development tools; application containers use
+the internal `mongo:27017` address. The API is configured to use the bundled
+MongoDB service; remove any platform-level `MONGODB_URI` override that points
+to `localhost` or another unreachable hostname.
 
 Initialize the Fabric network and wallet as described in
 `blockchain/README.md`. Start it from `blockchain/hyperledger/network` after
