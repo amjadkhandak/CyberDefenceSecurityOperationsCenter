@@ -26,7 +26,7 @@ const handleAuthError = (status) => {
   return false;
 };
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+export const API_BASE_URL = '';
 
 export async function getData(path) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;

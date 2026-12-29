@@ -1,7 +1,7 @@
 
 "use client";
 import { useEffect, useState } from 'react';
-import { getData } from '@/services/api';
+import { API_BASE_URL, getData } from '@/services/api';
 import { StatsCard } from '@/components/StatsCard';
 import { ThreatCard } from '@/components/ThreatCard';
 
@@ -31,7 +31,7 @@ export default function DashboardIndex() {
   const checkStatuses = async () => {
     try {
       // Check blockchain status
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       const bcRes = await fetch(`${baseUrl}/api/blockchain/health`);
       if (bcRes.ok) {
         const bcData = await bcRes.json();

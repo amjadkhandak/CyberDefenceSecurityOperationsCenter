@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { API_BASE_URL } from '@/services/api';
 
 export default function BackupPage() {
   const [backups, setBackups] = useState([]);
@@ -26,7 +27,7 @@ export default function BackupPage() {
         return;
       }
 
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       console.log('Fetching backups with token:', token.substring(0, 20) + '...');
       
       const response = await fetch(`${baseUrl}/api/backup/list`, {
@@ -80,7 +81,7 @@ export default function BackupPage() {
         return; // Skip stats if no token
       }
 
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       const response = await fetch(`${baseUrl}/api/backup/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -114,7 +115,7 @@ export default function BackupPage() {
       const token = localStorage.getItem('token');
       let endpoint = '';
       
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       switch (backupType) {
         case 'security_logs':
           endpoint = `${baseUrl}/api/backup/security-logs`;
@@ -166,7 +167,7 @@ export default function BackupPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       const response = await fetch(`${baseUrl}/api/backup/restore/${selectedBackup.name}`, {
         method: 'POST',
         headers: {
@@ -206,7 +207,7 @@ export default function BackupPage() {
 
     try {
       const token = localStorage.getItem('token');
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       const response = await fetch(`${baseUrl}/api/backup/cleanup`, {
         method: 'POST',
         headers: {

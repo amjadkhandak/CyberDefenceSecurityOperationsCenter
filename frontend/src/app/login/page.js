@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { API_BASE_URL } from '@/services/api';
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -18,7 +19,7 @@ export default function LoginPage() {
     setError('');
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      const baseUrl = API_BASE_URL;
       const response = await fetch(`${baseUrl}/api/auth/login`, {
         method: 'POST',
         headers: {

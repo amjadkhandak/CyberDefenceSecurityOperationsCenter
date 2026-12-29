@@ -8,6 +8,15 @@ const nextConfig = {
     '10.0.0.0/8',        // optional: allow 10.x.x.x networks
     '172.21.160.1',
   ],
+  async rewrites() {
+    const apiUrl = process.env.API_INTERNAL_URL || 'http://localhost:5000';
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${apiUrl}/api/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

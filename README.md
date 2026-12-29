@@ -53,9 +53,9 @@ docker compose down
 `docker compose down` preserves named database and backup volumes. To remove
 those persisted data volumes as well, run `docker compose down --volumes`.
 
-For deployments accessed at a different hostname, update
-`NEXT_PUBLIC_API_URL` in `.env` to the browser-reachable API URL and rebuild the
-frontend (`docker compose up --build -d frontend`).
+The frontend sends API requests through its own `/api` route, which Next.js
+forwards to the API service over the Compose network. This avoids exposing a
+container-only address or using the visitor's `localhost` as the API host.
 
 ## Hyperledger Fabric
 
