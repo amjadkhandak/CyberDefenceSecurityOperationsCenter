@@ -1,0 +1,274 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { API_BASE_URL } from '@/services/api';
+
+export default function SettingsPage() {
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(null);
+  const [activeTab, setActiveTab] = useState('profile');
+  
+  // Profile settings
+  const [profileForm, setProfileForm] = useState({
+    username: '',
+    email: ''
+  });
+  
+  // Security settings - removed non-functional settings
+  const [securitySettings, setSecuritySettings] = useState({
+    // Note: These settings are not actually enforced by the backend
+    // They only log changes but don't affect actual behavior
+  });
+  
+  // Notification settings - removed non-functional settings
+  const [notificationSettings, setNotificationSettings] = useState({
+    // Note: These settings are not actually enforced by the backend
+    // They only log changes but don't affect actual behavior
+  });
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      setLoading(true);
+      setError(null);
+      
+      try {
+        const userData = localStorage.getItem('user');
+        if (userData) {
+          const user = JSON.parse(userData);
+          setProfile(user);
+          setProfileForm({
+            username: user.username,
+            email: user.email
+          });
+        } else {
+          throw new Error('No user data found');
+        }
+      } catch (err) {
+        console.error('Error fetching user profile:', err);
+        setError('Failed to load user profile');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
+
+  const handleProfileUpdate = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE_URL}/api/users/profile`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(profileForm)
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setSuccessMessage('Profile updated successfully!');
+        // Update localStorage with new user data
+        const updatedUser = { ...profile, ...data.user };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setProfile(updatedUser);
+      } else {
+        setError(data.message || 'Failed to update profile');
+      }
+    } catch (err) {
+      console.error('Error updating profile:', err);
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSecuritySettingsUpdate = async () => {
+    // Removed - these settings are not actually enforced by the backend
+    setSuccessMessage('Security settings functionality removed - these settings were not actually enforced by the backend.');
+  };
+
+  const handleNotificationSettingsUpdate = async () => {
+    // Removed - these settings are not actually enforced by the backend
+    setSuccessMessage('Notification settings functionality removed - these settings were not actually enforced by the backend.');
+  };
+
+  if (loading && !profile) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center">
+        <div className="text-white text-xl">Loading settings...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-white">Settings</h1>
+        <p className="text-gray-400 mt-2">Manage your account settings and preferences</p>
+      </div>
+
+      {/* Success/Error Messages */}
+      {successMessage && (
+        <div className="bg-green-900/30 border border-green-700/50 rounded-lg p-4 text-green-300">
+          {successMessage}
+        </div>
+      )}
+      
+      {error && (
+        <div className="bg-red-900/30 border border-red-700/50 rounded-lg p-4 text-red-300">
+          {error}
+        </div>
+      )}
+
+      {/* Tab Navigation */}
+      <div className="bg-gray-800/80 backdrop-blur-xl rounded-2xl border border-gray-700/50">
+        <div className="flex border-b border-gray-700/50">
+          {[
+            { id: 'profile', name: 'Profile', icon: '👤' },
+            { id: 'security', name: 'Security', icon: '🔒' },
+            { id: 'notifications', name: 'Notifications', icon: '🔔' },
+            { id: 'system', name: 'System', icon: '⚙️' }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-6 py-4 text-sm font-medium transition-all ${
+                activeTab === tab.id
+                  ? 'text-emerald-400 border-b-2 border-emerald-400 bg-emerald-900/20'
+                  : 'text-gray-400 hover:text-white hover:bg-gray-700/30'
+              }`}
+            >
+              <span className="mr-2">{tab.icon}</span>
+              {tab.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="p-6">
+          {/* Profile Tab */}
+          {activeTab === 'profile' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold text-white mb-4">Profile Information</h2>
+                <form onSubmit={handleProfileUpdate} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Username
+                      </label>
+                      <input
+                        type="text"
+                        value={profileForm.username}
+                        onChange={(e) => setProfileForm({...profileForm, username: e.target.value})}
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                        placeholder="Enter username"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        value={profileForm.email}
+                        onChange={(e) => setProfileForm({...profileForm, email: e.target.value})}
+                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600/50 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+                        placeholder="Enter email"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-4 text-sm text-gray-400">
+                    <div>
+                      <span className="font-medium">Role:</span> {profile?.role}
+                    </div>
+                    <div>
+                      <span className="font-medium">User ID:</span> {profile?.id}
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="bg-gradient-to-r from-emerald-600 to-cyan-600 text-white px-6 py-3 rounded-lg font-medium hover:from-emerald-700 hover:to-cyan-700 disabled:opacity-50 transition-all"
+                  >
+                    {loading ? 'Updating...' : 'Update Profile'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* Security Tab - Removed non-functional settings */}
+          {activeTab === 'security' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold text-white mb-4">Security Settings</h2>
+                <div className="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-4 text-yellow-300">
+                  <p className="text-sm">
+                    Security settings have been removed as they were not actually enforced by the backend. 
+                    These settings only logged changes but did not affect actual system behavior.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Notifications Tab - Removed non-functional settings */}
+          {activeTab === 'notifications' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold text-white mb-4">Notification Preferences</h2>
+                <div className="bg-yellow-900/30 border border-yellow-700/50 rounded-lg p-4 text-yellow-300">
+                  <p className="text-sm">
+                    Notification settings have been removed as they were not actually enforced by the backend. 
+                    These settings only logged changes but did not affect actual system behavior.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* System Tab */}
+          {activeTab === 'system' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold text-white mb-4">System Information</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-gray-700/30 rounded-lg p-4">
+                    <h3 className="text-white font-medium mb-3">Application Info</h3>
+                    <div className="space-y-2 text-sm text-gray-300">
+                      <div><span className="font-medium">Version:</span> 1.0.0</div>
+                      <div><span className="font-medium">Environment:</span> Development</div>
+                      <div><span className="font-medium">Last Updated:</span> {new Date().toLocaleDateString()}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-gray-700/30 rounded-lg p-4">
+                    <h3 className="text-white font-medium mb-3">User Statistics</h3>
+                    <div className="space-y-2 text-sm text-gray-300">
+                      <div><span className="font-medium">Account Created:</span> {new Date().toLocaleDateString()}</div>
+                      <div><span className="font-medium">Last Login:</span> {new Date().toLocaleDateString()}</div>
+                      <div><span className="font-medium">Total Logins:</span> 1</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
