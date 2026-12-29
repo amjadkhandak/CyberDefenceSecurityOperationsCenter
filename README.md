@@ -3,7 +3,7 @@
 The repository root is the entry point for the containerized application:
 
 ```text
-frontend (Next.js :3000) -> api (Express :5000) -> mongo (:27017)
+frontend (Next.js :3002) -> api (Express :5000) -> mongo (:27017)
                                       |
                                 backup volume
 ```
@@ -32,10 +32,10 @@ Then build and start the application:
 docker compose up --build -d
 ```
 
-Open the frontend at <http://localhost:3002>. This maps host port `3002` to
-frontend container port `3000`; configure the Dokploy domain to route to the
-frontend service on port `3000` (the container port), not `3002`. The API health
-check is at <http://localhost:5000/api/health>. MongoDB is available on
+Open the frontend at <http://localhost:3002>. The frontend listens on port
+`3002` both on the host and inside the container; configure the Dokploy domain
+to route to the frontend service on port `3002`. The API health check is at
+<http://localhost:5000/api/health>. MongoDB is available on
 localhost port 27017 for local development tools; application containers use
 the internal `mongo:27017` address. The API is configured to use the bundled
 MongoDB service; remove any platform-level `MONGODB_URI` override that points
