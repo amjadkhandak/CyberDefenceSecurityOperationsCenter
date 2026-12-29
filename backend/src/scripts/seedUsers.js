@@ -31,9 +31,9 @@ const users = [
 ];
 
 async function connect() {
-  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/cdsocmp';
+  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/test-database';
   await mongoose.connect(uri);
-  console.log('Connected to MongoDB');
+  console.log('Connected to MongoDB database:', mongoose.connection.name);
 }
 
 async function seedUsers() {
@@ -67,6 +67,7 @@ async function seedUsers() {
     
   } catch (error) {
     console.error('Seeding error:', error);
+    process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
   }
