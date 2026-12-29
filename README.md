@@ -52,6 +52,20 @@ docker compose logs -f
 docker compose down
 ```
 
+## Refresh seeded users once
+
+The `seed-users` service is opt-in and does not run during a normal deployment.
+After deploying the Compose change, back up the `usod` database first, then run
+this command from the repository root on the server:
+
+```powershell
+docker compose --profile seed run --build --rm seed-users
+```
+
+This deletes and recreates every document in the `users` collection using the
+accounts defined in `backend/src/scripts/seedUsers.js`. It does not refresh
+other collections. Do not run it again unless you intend to reset all users.
+
 `docker compose down` preserves named database and backup volumes. To remove
 those persisted data volumes as well, run `docker compose down --volumes`.
 
