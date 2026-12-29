@@ -4,6 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_BASE_URL } from '@/services/api';
 
+const DEMO_CREDENTIALS = {
+  username: 'Amjad',
+  password: 'amjad123',
+};
+
 export default function LoginPage() {
   const [formData, setFormData] = useState({
     username: '',
@@ -13,8 +18,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const signIn = async (credentials) => {
     setLoading(true);
     setError('');
 
@@ -25,7 +29,7 @@ export default function LoginPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(credentials),
       });
 
       const data = await response.json();
@@ -42,6 +46,15 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await signIn(formData);
+  };
+
+  const handleDemoSignIn = async () => {
+    await signIn(DEMO_CREDENTIALS);
   };
 
   const handleChange = (e) => {
@@ -123,6 +136,17 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={handleDemoSignIn}
+              disabled={loading}
+              className="w-full border border-gray-600 text-gray-200 py-3 px-4 rounded-lg font-medium hover:bg-gray-700/70 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            >
+              Sign in with demo account
+            </button>
+          </div>
         </div>
       </div>
     </div>
